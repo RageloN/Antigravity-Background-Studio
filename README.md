@@ -36,11 +36,11 @@
   <tr>
     <td align="center" width="50%">
       <b>🇹🇷 Türkçe Arayüz</b><br/><br/>
-      <img src="TR_ARAYUZ_LINKI" alt="Antigravity Background Studio - TR" />
+      <img src="https://github.com/user-attachments/assets/f71c8dda-7831-4962-aced-04e6da00fc69" alt="Antigravity Background Studio - TR" />
     </td>
     <td align="center" width="50%">
       <b>🇺🇸 English Interface</b><br/><br/>
-      <img src="EN_ARAYUZ_LINKI" alt="Antigravity Background Studio - EN" />
+      <img src="https://github.com/user-attachments/assets/838bba58-a2a0-48ae-9490-2f5d1a96b3d8" alt="Antigravity Background Studio - EN" />
     </td>
   </tr>
 </table>
@@ -48,13 +48,10 @@
 ### Antigravity İçi Görünüm / Inside Antigravity
 
 <p align="center">
-  <img src="ANTIGRAVITY_ICI_LINKI" alt="Inside Antigravity" width="100%" />
+  <img src="https://github.com/user-attachments/assets/7ff9d0d4-4152-4bc8-a493-a8ddf7d55f59" alt="Inside Antigravity" width="100%" />
 </p>
 
----<img width="1918" height="1028" alt="3" src="https://github.com/user-attachments/assets/7ff9d0d4-4152-4bc8-a493-a8ddf7d55f59" />
-<img width="1018" height="686" alt="2" src="https://github.com/user-attachments/assets/838bba58-a2a0-48ae-9490-2f5d1a96b3d8" />
-<img width="1018" height="682" alt="1" src="https://github.com/user-attachments/assets/f71c8dda-7831-4962-aced-04e6da00fc69" />
-
+---
 
 ## 🇹🇷 Türkçe (TR)
 
@@ -77,7 +74,7 @@
 - **Çift Dil Desteği (`TR / EN`):** Varsayılan Türkçe arayüz, sağ üstten tek tıkla İngilizceye geçiş.
 
 ### Nasıl Kullanılır?
-1. [AntigravityBackgroundStudio.exe](AntigravityBackgroundStudio.exe) dosyasını çalıştırın (kurulum veya ek runtime gerektirmez).
+1. [AntigravityBackgroundStudio.exe](https://github.com/RageloN/Antigravity-Background-Studio/releases/latest) dosyasını indirip çalıştırın (kurulum veya ek runtime gerektirmez).
 2. **Hazır** sekmesinden bir kategori/duvar kağıdı seçin veya kendi fotoğrafınızı üstteki alana sürükleyip bırakın.
 3. Sağ taraftaki canlı önizlemeden **Karartma**, **Bulanıklık** ve **Yerleşim** ayarlarını yapın.
 4. **Uygula ve Başlat** butonuna tıklayın (Antigravity o sırada açıksa onayınızla güvenli şekilde kapatılıp arka plan uygulanır ve yeniden başlatılır).
@@ -124,7 +121,7 @@ The **Antigravity** desktop app uses a solid dark interface by default and does 
 - **Bilingual UI (`TR / EN`):** Turkish by default with an instant top-right toggle to English.
 
 ### How to Use
-1. Launch `AntigravityBackgroundStudio.exe` (no installation or extra runtimes needed).
+1. Download and launch [AntigravityBackgroundStudio.exe](https://github.com/RageloN/Antigravity-Background-Studio/releases/latest) (no installation or extra runtimes needed).
 2. Pick a wallpaper from **Presets** (filterable by category) or drag & drop your own image into the upload zone.
 3. Fine-tune **Dimming**, **Blur**, and **Fit** while watching the live Antigravity mockup preview.
 4. Click **Apply & Launch** (if Antigravity is running, confirm the clean restart prompt).
