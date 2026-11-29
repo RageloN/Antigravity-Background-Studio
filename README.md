@@ -1,12 +1,60 @@
+<div align="center">
+
 # Antigravity Background Studio
 
 **Antigravity** masaüstü uygulamasının arka planını saniyeler içinde özelleştirmenizi sağlayan, sıfır harici bağımlılıklı, tek dosya (`.exe`) Windows (.NET 8 + WPF) masaüstü aracı.
 
 *A lightweight, zero-dependency, single-file Windows (.NET 8 + WPF) desktop tool to customize the **Antigravity** desktop app's background cleanly and safely.*
 
-[Türkçe Dokümantasyon](#-türkçe-tr) • [English Documentation](#-english-en)
+<p>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 8 WPF" />
+  <img src="https://img.shields.io/github/v/release/RageloN/Antigravity-Background-Studio?style=for-the-badge&color=A6E3A1&label=Release" alt="Latest Release" />
+  <img src="https://img.shields.io/badge/License-MIT-F9E2AF?style=for-the-badge" alt="MIT License" />
+</p>
+
+<p>
+  <a href="https://github.com/RageloN/Antigravity-Background-Studio/releases/latest">
+    <img src="https://img.shields.io/badge/Download%20%2F%20%C4%B0ndir-Latest%20Release%20(.exe)-89B4FA?style=for-the-badge&logo=github&logoColor=white" alt="Download Latest Release" />
+  </a>
+</p>
+
+<p>
+  <a href="#-türkçe-tr">🇹🇷 Türkçe Dokümantasyon</a> •
+  <a href="#-english-en">🇺🇸 English Documentation</a>
+</p>
+
+</div>
 
 ---
+
+## 🖼️ Ekran Görüntüleri / Screenshots
+
+### Uygulama Arayüzü / App Interface
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <b>🇹🇷 Türkçe Arayüz</b><br/><br/>
+      <img src="TR_ARAYUZ_LINKI" alt="Antigravity Background Studio - TR" />
+    </td>
+    <td align="center" width="50%">
+      <b>🇺🇸 English Interface</b><br/><br/>
+      <img src="EN_ARAYUZ_LINKI" alt="Antigravity Background Studio - EN" />
+    </td>
+  </tr>
+</table>
+
+### Antigravity İçi Görünüm / Inside Antigravity
+
+<p align="center">
+  <img src="ANTIGRAVITY_ICI_LINKI" alt="Inside Antigravity" width="100%" />
+</p>
+
+---<img width="1918" height="1028" alt="3" src="https://github.com/user-attachments/assets/7ff9d0d4-4152-4bc8-a493-a8ddf7d55f59" />
+<img width="1018" height="686" alt="2" src="https://github.com/user-attachments/assets/838bba58-a2a0-48ae-9490-2f5d1a96b3d8" />
+<img width="1018" height="682" alt="1" src="https://github.com/user-attachments/assets/f71c8dda-7831-4962-aced-04e6da00fc69" />
+
 
 ## 🇹🇷 Türkçe (TR)
 
