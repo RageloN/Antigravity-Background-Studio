@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>AntigravityBackgroundStudio</AssemblyName>
+    <RootNamespace>AntigravityBackgroundStudio</RootNamespace>
+    <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Authors>Antigravity Background Studio Contributors</Authors>
+    <Description>Lightweight native Windows tool to customize the background image of the Antigravity desktop app.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AntigravityBackgroundStudio.Core\AntigravityBackgroundStudio.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\AppIcon.ico" />
+    <EmbeddedResource Include="..\..\Assets\Presets\**\*.png" LogicalName="AntigravityBackgroundStudio.Presets.%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\Assets\Presets\**\*.jpg" LogicalName="AntigravityBackgroundStudio.Presets.%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\Assets\Presets\**\*.jpeg" LogicalName="AntigravityBackgroundStudio.Presets.%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\Assets\Presets\**\*.webp" LogicalName="AntigravityBackgroundStudio.Presets.%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
