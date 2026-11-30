@@ -1,5 +1,3 @@
-<img width="1066" height="703" alt="screenshot-en" src="https://github.com/user-attachments/assets/a8a4b2c6-5bf8-4055-a04c-2ebf2e21c4a5" />
-<img width="1066" height="703" alt="screenshot-tr" src="https://github.com/user-attachments/assets/738c042f-217d-4797-8b82-a477ec1d6e82" />
 <div align="center">
 
 # Antigravity Background Studio
@@ -38,11 +36,11 @@
   <tr>
     <td align="center" width="50%">
       <b>🇹🇷 Türkçe Arayüz</b><br/><br/>
-      <img src="screenshot-tr.png" alt="Antigravity Background Studio - TR" />
+      <img src="https://github.com/user-attachments/assets/2f89d13d-7792-488e-b213-f594287066a5" alt="Antigravity Background Studio - TR" />
     </td>
     <td align="center" width="50%">
       <b>🇺🇸 English Interface</b><br/><br/>
-      <img src="screenshot-en.png" alt="Antigravity Background Studio - EN" />
+      <img src="https://github.com/user-attachments/assets/8ed0c5f2-9d4b-4982-b446-e3b7b4653d82" alt="Antigravity Background Studio - EN" />
     </td>
   </tr>
 </table>
@@ -50,7 +48,7 @@
 ### Antigravity İçi Görünüm / Inside Antigravity
 
 <p align="center">
-  <img src="inside-antigravity.png" alt="Inside Antigravity" width="100%" />
+  <img src="https://github.com/user-attachments/assets/7ff9d0d4-4152-4bc8-a493-a8ddf7d55f59" alt="Inside Antigravity" width="100%" />
 </p>
 
 ---
