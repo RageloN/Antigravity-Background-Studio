@@ -446,43 +446,41 @@ public sealed class AntigravityPatcher
         string blurScale = settings.BlurPx > 0 ? "scale(1.04)" : "none";
 
         return $$"""
-html, body, #root,
-.theme-standalone,
-.agy-shell,
-.agy-shell.bg-background,
-body[data-agy-theme] .agy-shell,
-body[data-agy-theme] .agy-sheet,
-.agy-inset-shell,
-.dark .agy-inset-shell,
-body[data-agy-theme] .agy-inset-shell {
-  --shell-canvas: transparent !important;
-  --shell: transparent !important;
+html, body {
   background-color: transparent !important;
   background-image: none !important;
 }
-.agy-shell > .bg-sidebar {
+#root:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([data-radix-portal]),
+.theme-standalone:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([data-radix-portal]),
+.agy-shell:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([data-radix-portal]),
+.agy-shell.bg-background:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([data-radix-portal]),
+body[data-agy-theme] .agy-shell:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([data-radix-portal]),
+body[data-agy-theme] .agy-sheet:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *):not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]),
+.agy-inset-shell:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *),
+.dark .agy-inset-shell:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *),
+body[data-agy-theme] .agy-inset-shell:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *) {
+  --shell-canvas: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+.agy-shell > .bg-sidebar:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([role="menu"]):not([role="listbox"]):not([role="tooltip"]):not([data-radix-portal]):not([data-radix-popper-content-wrapper]) {
   --color-sidebar: transparent !important;
-  --sidebar: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
 }
 [role="navigation"][aria-label="Sidebar"],
 [role="navigation"][aria-label="Sidebar"].bg-sidebar,
-.agy-inset-shell .bg-sidebar,
-[data-testid="sidebar-split"] > :first-child {
+.agy-inset-shell [data-testid="sidebar-split"] > :first-child:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([data-radix-portal]) {
   --color-sidebar: transparent !important;
-  --sidebar: transparent !important;
   background-color: rgba(16, 18, 26, 0.14) !important;
   background-image: none !important;
 }
 [data-peek-surface="open"] [role="navigation"][aria-label="Sidebar"] {
-  background-color: rgba(16, 18, 26, 0.68) !important;
-  backdrop-filter: blur(12px) !important;
+  background-color: rgba(16, 18, 26, 0.82) !important;
 }
 body[data-agy-theme]:not(.dark) [role="navigation"][aria-label="Sidebar"],
 body[data-agy-theme]:not(.dark) [role="navigation"][aria-label="Sidebar"].bg-sidebar,
-body[data-agy-theme]:not(.dark) .agy-inset-shell .bg-sidebar,
-body[data-agy-theme]:not(.dark) [data-testid="sidebar-split"] > :first-child {
+body[data-agy-theme]:not(.dark) .agy-inset-shell [data-testid="sidebar-split"] > :first-child:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]):not([data-radix-portal]) {
   background-color: rgba(255, 255, 255, 0.22) !important;
 }
 [role="navigation"][aria-label="Sidebar"] .agy-sidebar-raised,
@@ -494,19 +492,30 @@ body[data-agy-theme]:not(.dark) [role="navigation"][aria-label="Sidebar"] .agy-s
 body[data-agy-theme]:not(.dark) [role="navigation"][aria-label="Sidebar"] .agy-sidebar-row[data-selected="true"] {
   background-color: rgba(15, 23, 42, 0.08) !important;
 }
-.agy-sheet[data-sheet-inset] [data-main-content-body],
-.agy-inset-shell [data-side-panel-body] {
+.agy-sheet[data-sheet-inset] [data-main-content-body]:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *),
+.agy-inset-shell [data-side-panel-body]:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *) {
   background-color: rgba(16, 18, 26, 0.24) !important;
 }
-body[data-agy-theme]:not(.dark) .agy-sheet[data-sheet-inset] [data-main-content-body],
-body[data-agy-theme]:not(.dark) .agy-inset-shell [data-side-panel-body] {
+body[data-agy-theme]:not(.dark) .agy-sheet[data-sheet-inset] [data-main-content-body]:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *),
+body[data-agy-theme]:not(.dark) .agy-inset-shell [data-side-panel-body]:not([role="dialog"] *):not([role="alertdialog"] *):not([aria-modal="true"] *):not([data-radix-portal] *):not([data-radix-popper-content-wrapper] *) {
   background-color: rgba(255, 255, 255, 0.28) !important;
+}
+[role="dialog"],
+[role="alertdialog"],
+[aria-modal="true"],
+[role="menu"],
+[role="listbox"],
+[role="tooltip"],
+[data-radix-portal],
+[data-radix-popper-content-wrapper],
+.surface-opaque {
+  --shell-canvas: var(--sidebar, var(--background, #141720));
 }
 body::before {
   content: "" !important;
   position: fixed !important;
   inset: 0 !important;
-  z-index: 0 !important;
+  z-index: -2 !important;
   pointer-events: none !important;
   background-image: url("{{imageDataUri}}") !important;
   background-size: {{sizeRule}} !important;
@@ -519,16 +528,12 @@ body::after {
   content: "" !important;
   position: fixed !important;
   inset: 0 !important;
-  z-index: 0 !important;
+  z-index: -1 !important;
   pointer-events: none !important;
   background: rgba(12, 14, 20, {{opacityAlpha}}) !important;
 }
 body[data-agy-theme]:not(.dark)::after {
   background: rgba(248, 250, 252, {{opacityAlpha}}) !important;
-}
-body > * {
-  position: relative !important;
-  z-index: 1 !important;
 }
 body:has([data-browser-hole]:not([data-browser-hole="false"]))::before,
 body:has([data-browser-hole]:not([data-browser-hole="false"]))::after {

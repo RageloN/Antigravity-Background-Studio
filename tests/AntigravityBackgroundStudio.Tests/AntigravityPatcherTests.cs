@@ -157,6 +157,42 @@ public sealed class AntigravityPatcherTests : IDisposable
         Assert.Equal(originalCss, File.ReadAllText(cssPath));
     }
 
+    [Fact]
+    public void BuildBackgroundCss_DoesNotBreakFixedPortalsOrModalDialogs()
+    {
+        string css = AntigravityPatcher.BuildBackgroundCss(
+            "data:image/png;base64,AAAA",
+            new BackgroundSettings { OpacityPercent = 80, BlurPx = 6, FitMode = BackgroundFitMode.Cover });
+
+        // Must never override position/z-index on generic body children (breaks React portals)
+        Assert.DoesNotContain("body > *", css);
+        Assert.DoesNotContain("body > div", css);
+        Assert.DoesNotContain("position: relative", css);
+        Assert.DoesNotContain("backdrop-filter:", css);
+
+        // Wallpaper and scrim must be isolated inside fixed negative-z pseudo-elements
+        Assert.Contains("z-index: -2 !important;", css);
+        Assert.Contains("z-index: -1 !important;", css);
+        Assert.Contains("pointer-events: none !important;", css);
+
+        // html, body rule itself must never set transform/filter/perspective (which break position: fixed)
+        int htmlBodyEnd = css.IndexOf('}');
+        string htmlBodyRule = css[..htmlBodyEnd];
+        Assert.DoesNotContain("transform:", htmlBodyRule);
+        Assert.DoesNotContain("filter:", htmlBodyRule);
+        Assert.DoesNotContain("perspective:", htmlBodyRule);
+
+        // Overlays/dialogs/menus/portals must be excluded from transparency leakage
+        Assert.Contains("[role=\"dialog\"]", css);
+        Assert.Contains("[role=\"alertdialog\"]", css);
+        Assert.Contains("[aria-modal=\"true\"]", css);
+        Assert.Contains("[role=\"menu\"]", css);
+        Assert.Contains("[role=\"listbox\"]", css);
+        Assert.Contains("[role=\"tooltip\"]", css);
+        Assert.Contains("[data-radix-portal]", css);
+        Assert.Contains("[data-radix-popper-content-wrapper]", css);
+    }
+
     private string CreateSyntheticAntigravityHubInstall(string name, string fuseWire)
     {
         string installDir = Path.Combine(_tempRoot, name);

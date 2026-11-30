@@ -2,8 +2,10 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
+using AntigravityBackgroundStudio.Controls;
 using AntigravityBackgroundStudio.Core.Models;
 using AntigravityBackgroundStudio.Core.Services;
+using AntigravityBackgroundStudio.Localization;
 
 namespace AntigravityBackgroundStudio;
 
@@ -35,12 +37,13 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show(
-                args.Exception.ToString(),
-                "Antigravity Background Studio - Error",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
             args.Handled = true;
+            var strings = UiStrings.ForLanguage(new WallpaperLibraryService().LoadConfig().Language);
+            var dialog = new ModernCrashDialog(
+                $"{strings.AppTitle} - {strings.ErrorTitle}",
+                args.Exception.ToString(),
+                strings.OkButton);
+            dialog.ShowDialog();
             Shutdown(1);
         };
 

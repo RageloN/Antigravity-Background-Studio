@@ -70,6 +70,10 @@ public sealed class WallpaperLibraryServiceTests : IDisposable
     [Theory]
     [InlineData("Sade", true, "Sade")]
     [InlineData("Sade", false, "Minimal")]
+    [InlineData("Manzara", true, "Manzara")]
+    [InlineData("Manzara", false, "Scenery")]
+    [InlineData("Oyun-Film", true, "Oyun & Film")]
+    [InlineData("Oyun-Film", false, "Games & Film")]
     [InlineData("Anime", true, "Anime")]
     [InlineData("Soyut", false, "Abstract")]
     public void LocalizeCategory_MapsKnownAndCustomCategories(string key, bool isTurkish, string expected)

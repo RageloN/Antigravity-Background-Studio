@@ -44,6 +44,15 @@ public sealed class UiStrings
         RestoreSuccessMessage = "Orijinal haline döndürüldü.",
         RestoreNothingToDo = "Zaten orijinal durumunda.",
         ErrorTitle = "Hata",
+        WarningTitle = "Uyarı",
+        InfoTitle = "Bilgi",
+        OkButton = "Tamam",
+        CancelButton = "İptal",
+        CloseTooltip = "Kapat",
+        ConfirmCloseAndApplyButton = "Kapat ve Devam Et",
+        RestoreConfirmTitle = "Orijinale Dön",
+        RestoreConfirmBody = "Antigravity arka plan yaması kaldırılacak ve uygulama orijinal görünümüne döndürülecek. Devam etmek istiyor musunuz?",
+        RestoreConfirmButton = "Orijinale Dön",
         MockupGreeting = "Tekrar hoş geldin",
         MockupComposer = "Herhangi bir şey sor...",
         ImageFilterLabel = "Görseller (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp",
@@ -93,6 +102,15 @@ public sealed class UiStrings
         RestoreSuccessMessage = "Restored to original.",
         RestoreNothingToDo = "Already original.",
         ErrorTitle = "Error",
+        WarningTitle = "Warning",
+        InfoTitle = "Info",
+        OkButton = "OK",
+        CancelButton = "Cancel",
+        CloseTooltip = "Close",
+        ConfirmCloseAndApplyButton = "Close & Continue",
+        RestoreConfirmTitle = "Restore Original",
+        RestoreConfirmBody = "The Antigravity background patch will be removed and the app will revert to its original appearance. Do you want to continue?",
+        RestoreConfirmButton = "Restore",
         MockupGreeting = "Good to see you",
         MockupComposer = "Ask anything...",
         ImageFilterLabel = "Images (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp",
@@ -143,6 +161,15 @@ public sealed class UiStrings
     public required string RestoreSuccessMessage { get; init; }
     public required string RestoreNothingToDo { get; init; }
     public required string ErrorTitle { get; init; }
+    public required string WarningTitle { get; init; }
+    public required string InfoTitle { get; init; }
+    public required string OkButton { get; init; }
+    public required string CancelButton { get; init; }
+    public required string CloseTooltip { get; init; }
+    public required string ConfirmCloseAndApplyButton { get; init; }
+    public required string RestoreConfirmTitle { get; init; }
+    public required string RestoreConfirmBody { get; init; }
+    public required string RestoreConfirmButton { get; init; }
     public required string MockupGreeting { get; init; }
     public required string MockupComposer { get; init; }
     public required string ImageFilterLabel { get; init; }

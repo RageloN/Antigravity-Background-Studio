@@ -1,11 +1,15 @@
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using AntigravityBackgroundStudio.Controls;
 using AntigravityBackgroundStudio.Core.Models;
 using AntigravityBackgroundStudio.Core.Services;
 using AntigravityBackgroundStudio.Localization;
@@ -22,26 +26,58 @@ public sealed class CategoryChipItem
     public required Brush BorderBrush { get; init; }
 }
 
-public sealed class PresetGalleryItem
+public sealed class PresetGalleryItem : INotifyPropertyChanged
 {
+    private bool _isSelected;
+
     public required PresetWallpaper Preset { get; init; }
     public required string DisplayName { get; init; }
     public required ImageSource Thumbnail { get; init; }
-    public required Brush BorderColor { get; init; }
+
+    public required bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-public sealed class SavedGalleryItem
+public sealed class SavedGalleryItem : INotifyPropertyChanged
 {
+    private bool _isSelected;
+
     public required SavedWallpaperEntry Entry { get; init; }
     public required string EntryId { get; init; }
     public required string DisplayName { get; init; }
     public required string TooltipText { get; init; }
     public required string DeleteTooltip { get; init; }
     public required ImageSource Thumbnail { get; init; }
-    public required Brush BorderColor { get; init; }
+
+    public required bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, INotifyPropertyChanged
 {
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
@@ -49,8 +85,6 @@ public partial class MainWindow : Window
     private const int DwmwaUseImmersiveDarkMode = 20;
     private const string AllCategoryKey = "__all__";
 
-    private static readonly Brush SelectedCardBorder = new SolidColorBrush(Color.FromRgb(0x7A, 0xA2, 0xF7));
-    private static readonly Brush DefaultCardBorder = new SolidColorBrush(Color.FromRgb(0x22, 0x26, 0x35));
     private static readonly Brush ActiveTabBg = new SolidColorBrush(Color.FromRgb(0x1C, 0x20, 0x2E));
     private static readonly Brush InactiveTabBg = Brushes.Transparent;
     private static readonly Brush ActivePillBg = new SolidColorBrush(Color.FromRgb(0x7A, 0xA2, 0xF7));
@@ -58,8 +92,6 @@ public partial class MainWindow : Window
     private static readonly Brush InactivePillFg = new SolidColorBrush(Color.FromRgb(0x98, 0xA2, 0xB8));
     private static readonly Brush ChipInactiveBg = new SolidColorBrush(Color.FromRgb(0x18, 0x1B, 0x27));
     private static readonly Brush ChipInactiveBorder = new SolidColorBrush(Color.FromRgb(0x25, 0x2A, 0x3A));
-    private static readonly Brush DropHoverBorder = new SolidColorBrush(Color.FromRgb(0x7A, 0xA2, 0xF7));
-    private static readonly Brush DropDefaultBorder = new SolidColorBrush(Color.FromRgb(0x2D, 0x33, 0x46));
 
     private readonly WallpaperLibraryService _library = new();
     private readonly AntigravityPatcher _patcher = new();
@@ -78,20 +110,51 @@ public partial class MainWindow : Window
     private byte[]? _selectedImageBytes;
     private string _selectedImageExt = ".png";
     private string _selectedDisplayName = "-";
+    private string? _lastPreviewKey;
+
+    private int _galleryColumns = 2;
+    private double _galleryCardHeight = 116.0;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public int GalleryColumns
+    {
+        get => _galleryColumns;
+        private set
+        {
+            if (_galleryColumns != value)
+            {
+                _galleryColumns = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public double GalleryCardHeight
+    {
+        get => _galleryCardHeight;
+        private set
+        {
+            if (Math.Abs(_galleryCardHeight - value) >= 0.5)
+            {
+                _galleryCardHeight = value;
+                OnPropertyChanged();
+            }
+        }
+    }
 
     static MainWindow()
     {
-        SelectedCardBorder.Freeze();
-        DefaultCardBorder.Freeze();
         ActiveTabBg.Freeze();
         ActivePillBg.Freeze();
         ActivePillFg.Freeze();
         InactivePillFg.Freeze();
         ChipInactiveBg.Freeze();
         ChipInactiveBorder.Freeze();
-        DropHoverBorder.Freeze();
-        DropDefaultBorder.Freeze();
     }
+
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
     public MainWindow()
     {
@@ -177,7 +240,11 @@ public partial class MainWindow : Window
 
         if (_presets.Count > 0)
         {
-            SelectPreset(_presets[0]);
+            var defaultPreset = _presets
+                .OrderBy(p => GetCategorySortRank(p.CategoryKey))
+                .ThenBy(p => p.Id, StringComparer.OrdinalIgnoreCase)
+                .First();
+            SelectPreset(defaultPreset);
         }
         else if (_config.SavedWallpapers.Count > 0)
         {
@@ -255,7 +322,7 @@ public partial class MainWindow : Window
         RefreshInstallStatus();
     }
 
-    private void RefreshGalleryTabs()
+    private void RefreshGalleryTabs(bool animate = false)
     {
         PresetsTabButton.Background = _showingPresetsTab ? ActiveTabBg : InactiveTabBg;
         TabPresetsText.Foreground = _showingPresetsTab ? Brushes.White : InactivePillFg;
@@ -267,16 +334,35 @@ public partial class MainWindow : Window
         SavedGalleryPanel.Visibility = !_showingPresetsTab ? Visibility.Visible : Visibility.Collapsed;
         PresetsCountText.Text = _presets.Count.ToString();
         SavedCountText.Text = _config.SavedWallpapers.Count.ToString();
+
+        if (!animate)
+        {
+            return;
+        }
+
+        if (_showingPresetsTab)
+        {
+            AnimateFade(CategoryFilterBar, 0.25, 1.0, 160);
+            AnimateFade(PresetsScrollViewer, 0.20, 1.0, 180);
+            AnimateTranslateY(PresetsSlide, 8.0, 0.0, 200);
+        }
+        else
+        {
+            AnimateFade(SavedGalleryPanel, 0.20, 1.0, 180);
+            AnimateTranslateY(SavedSlide, 8.0, 0.0, 200);
+        }
     }
 
     private static int GetCategorySortRank(string categoryKey) => categoryKey.ToLowerInvariant() switch
     {
         "sade" or "minimal" => 0,
-        "anime" => 1,
-        "soyut" or "abstract" => 2,
-        "doğa" or "doga" or "nature" => 3,
-        "uzay" or "space" => 4,
-        "araba" or "cars" => 5,
+        "soyut" or "abstract" => 1,
+        "manzara" or "scenery" => 2,
+        "araba" or "cars" => 3,
+        "oyun-film" or "oyun & film" or "games-film" or "games & film" => 4,
+        "uzay" or "space" => 5,
+        "anime" => 6,
+        "doğa" or "doga" or "nature" => 7,
         _ => 100,
     };
 
@@ -325,7 +411,9 @@ public partial class MainWindow : Window
 
     private void RefreshPresetsGallery()
     {
-        IEnumerable<PresetWallpaper> filtered = _presets;
+        IEnumerable<PresetWallpaper> filtered = _presets
+            .OrderBy(p => GetCategorySortRank(p.CategoryKey))
+            .ThenBy(p => p.Id, StringComparer.OrdinalIgnoreCase);
         if (!string.Equals(_selectedCategoryKey, AllCategoryKey, StringComparison.OrdinalIgnoreCase))
         {
             filtered = filtered.Where(p =>
@@ -342,7 +430,7 @@ public partial class MainWindow : Window
                 Preset = p,
                 DisplayName = p.DisplayName,
                 Thumbnail = LoadBitmapFromBytes(p.ImageBytes, decodePixelWidth: 420),
-                BorderColor = isSelected ? SelectedCardBorder : DefaultCardBorder,
+                IsSelected = isSelected,
             };
         }).ToList();
 
@@ -375,24 +463,81 @@ public partial class MainWindow : Window
                 TooltipText = $"{entry.OriginalFileName} ({entry.Settings.OpacityPercent}% / {entry.Settings.BlurPx}px / {fitLabel})",
                 DeleteTooltip = _strings.DeleteTooltip,
                 Thumbnail = LoadBitmapFromFileWithoutLock(thumbPath, decodePixelWidth: 420),
-                BorderColor = isSelected ? SelectedCardBorder : DefaultCardBorder,
+                IsSelected = isSelected,
             });
         }
 
         SavedItemsControl.ItemsSource = items;
     }
 
+    private void UpdateGallerySelectionStates()
+    {
+        if (PresetsItemsControl.ItemsSource is IEnumerable<PresetGalleryItem> presetItems)
+        {
+            foreach (var item in presetItems)
+            {
+                item.IsSelected = string.Equals(_selectedSourceType, "preset", StringComparison.OrdinalIgnoreCase) &&
+                                  (string.Equals(_selectedWallpaperId, item.Preset.Id, StringComparison.OrdinalIgnoreCase) ||
+                                   string.Equals(_selectedWallpaperId, item.Preset.FileName, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        if (SavedItemsControl.ItemsSource is IEnumerable<SavedGalleryItem> savedItems)
+        {
+            foreach (var item in savedItems)
+            {
+                item.IsSelected = string.Equals(_selectedSourceType, "saved", StringComparison.OrdinalIgnoreCase) &&
+                                  string.Equals(_selectedWallpaperId, item.Entry.Id, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+    }
+
     private void RefreshLivePreview()
     {
         SelectedWallpaperNameText.Text = _selectedDisplayName;
 
-        if (_selectedImageBytes is { Length: > 0 })
+        string? nextKey = _selectedImageBytes is { Length: > 0 }
+            ? $"{_selectedSourceType}:{_selectedWallpaperId}:{_selectedImageBytes.Length}"
+            : null;
+
+        if (!string.Equals(_lastPreviewKey, nextKey, StringComparison.Ordinal))
         {
-            PreviewImage.Source = LoadBitmapFromBytes(_selectedImageBytes, decodePixelWidth: 1280);
-        }
-        else
-        {
-            PreviewImage.Source = null;
+            _lastPreviewKey = nextKey;
+
+            if (_selectedImageBytes is { Length: > 0 })
+            {
+                var nextBitmap = LoadBitmapFromBytes(_selectedImageBytes, decodePixelWidth: 1280);
+                if (PreviewImageFront.Source is ImageSource previousSource)
+                {
+                    PreviewImageBack.Source = previousSource;
+                    PreviewImageFront.BeginAnimation(OpacityProperty, null);
+                    PreviewImageFront.Source = nextBitmap;
+                    var fadeIn = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(240))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    };
+                    fadeIn.Completed += (_, _) =>
+                    {
+                        if (ReferenceEquals(PreviewImageFront.Source, nextBitmap))
+                        {
+                            PreviewImageBack.Source = null;
+                        }
+                    };
+                    PreviewImageFront.BeginAnimation(OpacityProperty, fadeIn);
+                }
+                else
+                {
+                    PreviewImageBack.Source = null;
+                    PreviewImageFront.BeginAnimation(OpacityProperty, null);
+                    PreviewImageFront.Opacity = 1.0;
+                    PreviewImageFront.Source = nextBitmap;
+                }
+            }
+            else
+            {
+                PreviewImageBack.Source = null;
+                PreviewImageFront.Source = null;
+            }
         }
 
         PreviewDimOverlay.Opacity = Math.Clamp(_currentSettings.OpacityPercent, 0, 95) / 100.0;
@@ -401,12 +546,14 @@ public partial class MainWindow : Window
         PreviewBlurEdgeScale.ScaleX = blurScale;
         PreviewBlurEdgeScale.ScaleY = blurScale;
 
-        PreviewImage.Stretch = _currentSettings.FitMode switch
+        Stretch fitStretch = _currentSettings.FitMode switch
         {
             BackgroundFitMode.Contain => Stretch.Uniform,
             BackgroundFitMode.Center => Stretch.None,
             _ => Stretch.UniformToFill,
         };
+        PreviewImageFront.Stretch = fitStretch;
+        PreviewImageBack.Stretch = fitStretch;
     }
 
     private void RefreshInstallStatus()
@@ -532,7 +679,7 @@ public partial class MainWindow : Window
             if (!result.Success)
             {
                 ShowFeedback(result.Message, isError: true);
-                MessageBox.Show(this, result.Message, _strings.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                await ShowModalAsync(ModernDialogKind.Error, _strings.ErrorTitle, result.Message, _strings.OkButton);
                 return;
             }
 
@@ -593,6 +740,22 @@ public partial class MainWindow : Window
             _library.SaveConfig(_config);
             RefreshInstallStatus();
             ShowFeedback(_strings.RestoreNothingToDo, isError: false);
+            await ShowModalAsync(
+                ModernDialogKind.Info,
+                _strings.InfoTitle,
+                _strings.RestoreNothingToDo,
+                _strings.OkButton);
+            return;
+        }
+
+        bool confirmed = await ShowModalAsync(
+            ModernDialogKind.Confirm,
+            _strings.RestoreConfirmTitle,
+            _strings.RestoreConfirmBody,
+            _strings.RestoreConfirmButton,
+            _strings.CancelButton);
+        if (!confirmed)
+        {
             return;
         }
 
@@ -609,7 +772,7 @@ public partial class MainWindow : Window
             if (!result.Success)
             {
                 ShowFeedback(result.Message, isError: true);
-                MessageBox.Show(this, result.Message, _strings.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                await ShowModalAsync(ModernDialogKind.Error, _strings.ErrorTitle, result.Message, _strings.OkButton);
                 return;
             }
 
@@ -632,14 +795,14 @@ public partial class MainWindow : Window
             return true;
         }
 
-        var choice = MessageBox.Show(
-            this,
-            _strings.RunningProcessPromptBody,
+        bool confirmed = await ShowModalAsync(
+            ModernDialogKind.Confirm,
             _strings.RunningProcessPromptTitle,
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
+            _strings.RunningProcessPromptBody,
+            _strings.ConfirmCloseAndApplyButton,
+            _strings.CancelButton);
 
-        if (choice != MessageBoxResult.Yes)
+        if (!confirmed)
         {
             return false;
         }
@@ -648,11 +811,42 @@ public partial class MainWindow : Window
         if (!closed)
         {
             ShowFeedback(_strings.CloseFailedError, isError: true);
-            MessageBox.Show(this, _strings.CloseFailedError, _strings.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+            await ShowModalAsync(ModernDialogKind.Warning, _strings.WarningTitle, _strings.CloseFailedError, _strings.OkButton);
             return false;
         }
 
         return true;
+    }
+
+    private async Task<bool> ShowModalAsync(
+        ModernDialogKind kind,
+        string title,
+        string message,
+        string primaryButtonText,
+        string? secondaryButtonText = null)
+    {
+        MainWorkspaceRoot.IsHitTestVisible = false;
+        KeyboardNavigation.SetTabNavigation(MainWorkspaceRoot, KeyboardNavigationMode.None);
+        try
+        {
+            return await ModalOverlay.ShowAsync(
+                kind,
+                title,
+                message,
+                primaryButtonText,
+                secondaryButtonText,
+                _strings.CloseTooltip);
+        }
+        finally
+        {
+            MainWorkspaceRoot.IsHitTestVisible = true;
+            KeyboardNavigation.SetTabNavigation(MainWorkspaceRoot, KeyboardNavigationMode.Continue);
+        }
+    }
+
+    private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        ModalOverlay.TryHandleKeyDown(e);
     }
 
     private void SetActionButtonsEnabled(bool enabled)
@@ -724,11 +918,41 @@ public partial class MainWindow : Window
 
     // === UI Event Handlers ===
 
+    private void OnGalleryViewportSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        double availWidth = e.NewSize.Width;
+        if (availWidth <= 0)
+        {
+            return;
+        }
+
+        double usableWidth = Math.Max(220.0, availWidth - 14.0);
+        int columns = usableWidth switch
+        {
+            >= 980 => 5,
+            >= 740 => 4,
+            >= 530 => 3,
+            _ => 2,
+        };
+
+        double cardWidth = Math.Max(110.0, (usableWidth / columns) - 8.0);
+        double cardHeight = Math.Clamp(Math.Round(cardWidth * 9.0 / 16.0), 86.0, 210.0);
+
+        GalleryColumns = columns;
+        GalleryCardHeight = cardHeight;
+    }
+
     private void OnToggleSettingsDrawerClick(object sender, RoutedEventArgs e)
     {
-        SettingsDrawer.Visibility = SettingsDrawer.Visibility == Visibility.Visible
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        if (SettingsDrawer.Visibility == Visibility.Visible)
+        {
+            SettingsDrawer.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            SettingsDrawer.Visibility = Visibility.Visible;
+            AnimateFade(SettingsDrawer, 0.0, 1.0, 150);
+        }
     }
 
     private void OnLanguageTrClick(object sender, RoutedEventArgs e)
@@ -751,23 +975,35 @@ public partial class MainWindow : Window
 
     private void OnPresetsTabClick(object sender, RoutedEventArgs e)
     {
+        if (_showingPresetsTab)
+        {
+            return;
+        }
+
         _showingPresetsTab = true;
-        RefreshGalleryTabs();
+        RefreshGalleryTabs(animate: true);
     }
 
     private void OnSavedTabClick(object sender, RoutedEventArgs e)
     {
+        if (!_showingPresetsTab)
+        {
+            return;
+        }
+
         _showingPresetsTab = false;
-        RefreshGalleryTabs();
+        RefreshGalleryTabs(animate: true);
     }
 
     private void OnCategoryChipClick(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string key })
+        if (sender is FrameworkElement { Tag: string key } &&
+            !string.Equals(_selectedCategoryKey, key, StringComparison.OrdinalIgnoreCase))
         {
             _selectedCategoryKey = key;
             RefreshCategoryChips();
             RefreshPresetsGallery();
+            AnimateFade(PresetsItemsControl, 0.35, 1.0, 150);
         }
     }
 
@@ -776,8 +1012,12 @@ public partial class MainWindow : Window
         if (HasDroppedSupportedImage(e.Data, out _))
         {
             e.Effects = DragDropEffects.Copy;
-            DropZoneDashedBorder.Stroke = DropHoverBorder;
-            DropZoneContainer.Background = new SolidColorBrush(Color.FromRgb(0x19, 0x1E, 0x2E));
+            AnimateDropZoneState(
+                stroke: Color.FromRgb(0x7A, 0xA2, 0xF7),
+                background: Color.FromRgb(0x18, 0x1E, 0x30),
+                iconBackground: Color.FromRgb(0x23, 0x2C, 0x45),
+                scale: 1.015,
+                milliseconds: 140);
         }
         else
         {
@@ -815,8 +1055,42 @@ public partial class MainWindow : Window
 
     private void ResetDropZoneAppearance()
     {
-        DropZoneDashedBorder.Stroke = DropDefaultBorder;
-        DropZoneContainer.Background = new SolidColorBrush(Color.FromRgb(0x13, 0x16, 0x20));
+        AnimateDropZoneState(
+            stroke: Color.FromRgb(0x2D, 0x33, 0x46),
+            background: Color.FromRgb(0x13, 0x16, 0x20),
+            iconBackground: Color.FromRgb(0x1A, 0x1F, 0x2E),
+            scale: 1.0,
+            milliseconds: 160);
+    }
+
+    private void AnimateDropZoneState(Color stroke, Color background, Color iconBackground, double scale, int milliseconds)
+    {
+        var duration = TimeSpan.FromMilliseconds(milliseconds);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        DropZoneStrokeBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(stroke, duration) { EasingFunction = ease });
+        DropZoneBgBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(background, duration) { EasingFunction = ease });
+        DropZoneIconBgBrush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(iconBackground, duration) { EasingFunction = ease });
+        DropZoneScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scale, duration) { EasingFunction = ease });
+        DropZoneScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scale, duration) { EasingFunction = ease });
+    }
+
+    private static void AnimateFade(UIElement element, double fromOpacity, double toOpacity, int milliseconds)
+    {
+        var anim = new DoubleAnimation(fromOpacity, toOpacity, TimeSpan.FromMilliseconds(milliseconds))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+        element.BeginAnimation(OpacityProperty, anim);
+    }
+
+    private static void AnimateTranslateY(TranslateTransform transform, double fromY, double toY, int milliseconds)
+    {
+        var anim = new DoubleAnimation(fromY, toY, TimeSpan.FromMilliseconds(milliseconds))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+        transform.BeginAnimation(TranslateTransform.YProperty, anim);
     }
 
     private static bool HasDroppedSupportedImage(IDataObject data, out string? supportedFilePath)
@@ -873,8 +1147,7 @@ public partial class MainWindow : Window
         {
             SelectPreset(item.Preset);
             ClearFeedback();
-            RefreshPresetsGallery();
-            RefreshSavedGallery();
+            UpdateGallerySelectionStates();
             RefreshLivePreview();
         }
     }
@@ -886,8 +1159,7 @@ public partial class MainWindow : Window
             if (TrySelectSavedEntry(item.Entry, applyEntrySettings: true))
             {
                 ClearFeedback();
-                RefreshPresetsGallery();
-                RefreshSavedGallery();
+                UpdateGallerySelectionStates();
                 RefreshLivePreview();
             }
         }

@@ -10,7 +10,7 @@
     <RootNamespace>AntigravityBackgroundStudio</RootNamespace>
     <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
     <Version>1.0.0</Version>
-    <Authors>Antigravity Background Studio Contributors</Authors>
+    <Authors>RageloN</Authors>
     <Description>Lightweight native Windows tool to customize the background image of the Antigravity desktop app.</Description>
   </PropertyGroup>
 
