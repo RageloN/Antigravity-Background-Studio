@@ -1,3 +1,5 @@
+<img width="1066" height="703" alt="screenshot-en" src="https://github.com/user-attachments/assets/a8a4b2c6-5bf8-4055-a04c-2ebf2e21c4a5" />
+<img width="1066" height="703" alt="screenshot-tr" src="https://github.com/user-attachments/assets/738c042f-217d-4797-8b82-a477ec1d6e82" />
 <div align="center">
 
 # Antigravity Background Studio
